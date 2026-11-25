@@ -1,55 +1,55 @@
 import type { $OutgoingResponse } from './types';
 
 export class OutgoingResponse {
-    #status: number;
-    #statusText: string;
-    #headers: Headers;
-    #body: Bun.BodyInit | null;
+  #status: number;
+  #statusText: string;
+  #headers: Headers;
+  #body: Bun.BodyInit | null;
 
-    public constructor(init?: $OutgoingResponse.Init) {
-        this.#status = init?.status ?? 200;
-        this.#statusText = init?.statusText ?? '';
-        this.#headers = init?.headers ?? new Headers();
-        this.#body = init?.body ?? null;
-    }
+  public constructor(init?: $OutgoingResponse.Init) {
+    this.#status = init?.status ?? 200;
+    this.#statusText = init?.statusText ?? '';
+    this.#headers = init?.headers ?? new Headers();
+    this.#body = init?.body ?? null;
+  }
 
-    public get status(): number {
-        return this.#status;
-    }
+  public get status(): number {
+    return this.#status;
+  }
 
-    public set status(status: number) {
-        this.#status = status;
-    }
+  public set status(status: number) {
+    this.#status = status;
+  }
 
-    public get statusText(): string {
-        return this.#statusText;
-    }
+  public get statusText(): string {
+    return this.#statusText;
+  }
 
-    public set statusText(statusText: string) {
-        this.#statusText = statusText;
-    }
+  public set statusText(statusText: string) {
+    this.#statusText = statusText;
+  }
 
-    public get headers(): Headers {
-        return this.#headers;
-    }
+  public get headers(): Headers {
+    return this.#headers;
+  }
 
-    public set headers(headers: Headers) {
-        this.#headers = headers;
-    }
+  public set headers(headers: Headers) {
+    this.#headers = headers;
+  }
 
-    public get body(): Bun.BodyInit | null {
-        return this.#body;
-    }
+  public get body(): Bun.BodyInit | null {
+    return this.#body;
+  }
 
-    public set body(body: Bun.BodyInit | null) {
-        this.#body = body;
-    }
+  public set body(body: Bun.BodyInit | null) {
+    this.#body = body;
+  }
 
-    public build(): Response {
-        return new Response(this.#body, {
-            status: this.#status,
-            statusText: this.#statusText,
-            headers: this.#headers
-        });
-    }
+  public build(): Response {
+    return new Response(this.#body, {
+      status: this.#status,
+      statusText: this.#statusText,
+      headers: this.#headers
+    });
+  }
 }

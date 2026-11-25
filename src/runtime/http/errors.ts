@@ -1,15 +1,15 @@
 import { OutgoingResponse, type $OutgoingResponse } from './outgoing-response';
 
 export class HttpError extends Error {
-    readonly #response: OutgoingResponse;
+  readonly #response: OutgoingResponse;
 
-    public constructor(init: $OutgoingResponse.Init = {}) {
-        super(init.statusText ?? 'Internal Server Error');
-        this.name = 'HttpError';
-        this.#response = new OutgoingResponse({ status: 500, ...init });
-    }
+  public constructor(init: $OutgoingResponse.Init = {}) {
+    super(init.statusText ?? 'Internal Server Error');
+    this.name = 'HttpError';
+    this.#response = new OutgoingResponse({ status: 500, ...init });
+  }
 
-    public get response(): OutgoingResponse {
-        return this.#response;
-    }
+  public get response(): OutgoingResponse {
+    return this.#response;
+  }
 }

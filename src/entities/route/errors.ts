@@ -1,6 +1,6 @@
 export class RouteError extends Error {
-    public constructor(message?: string, options?: ErrorOptions) {
-        super(message, options);
-        this.name = 'RouteError';
-    }
+  public constructor(message?: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'RouteError';
+  }
 }
