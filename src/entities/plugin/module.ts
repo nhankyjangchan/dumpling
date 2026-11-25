@@ -150,10 +150,9 @@ export class Plugin {
 
   /**
    * I have decided against implementing a cleanup mechanism for the maps. A memory leak can only
-   * occur due to the framework user's own actions. In a standard scenario, a `throw` statement
-   * will immediately crash the application, forcing the user to fix their code. If they
-   * intentionally catch the exception and then hold onto a "zombie" object, that is their own
-   * problem.
+   * occur due to the framework user's own actions. In a standard scenario, a `throw` statement will
+   * immediately crash the application, forcing the user to fix their code. If they intentionally
+   * catch the exception and then hold onto a "zombie" object, that is their own problem.
    */
   #failWith(error: Error): never {
     this.#status = 'failed';

@@ -42,10 +42,10 @@ export namespace Verifier {
   }
 
   /**
-   * Each method call creates a new iterator, which then has to be converted into an array in
-   * order to be traversed. While the overhead is minor, it still bothers me; that is why this
-   * method receives pre-constructed arrays of routes and middleware, rather than the plugin
-   * instance itself.
+   * Each method call creates a new iterator, which then has to be converted into an array in order
+   * to be traversed. While the overhead is minor, it still bothers me; that is why this method
+   * receives pre-constructed arrays of routes and middleware, rather than the plugin instance
+   * itself.
    */
   function _hasPluginMiddlewares(
     routes: readonly Route[],

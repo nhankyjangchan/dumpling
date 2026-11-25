@@ -1,4 +1,4 @@
-import { Compiler, type $Compiler } from '~runtime/compiler';
+import { Compiler, type $Compiler } from '~internal/compiler';
 import type { Plugin } from '~entities/plugin/module';
 import type { $Factory } from './types';
 
