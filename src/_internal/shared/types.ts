@@ -1,3 +1,3 @@
-export namespace $Shared {
-  export type AnyConstructor<Instance = unknown> = new (...args: never[]) => Instance;
+export namespace SharedTypes {
+  export type AnyConstructor = new (...args: never[]) => unknown;
 }

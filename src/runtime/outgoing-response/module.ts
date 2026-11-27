@@ -1,4 +1,4 @@
-import type { $OutgoingResponse } from './types';
+import type { OutgoingResponseTypes } from './types';
 
 export class OutgoingResponse {
   #status: number;
@@ -6,7 +6,7 @@ export class OutgoingResponse {
   #headers: Headers;
   #body: Bun.BodyInit | null;
 
-  public constructor(init?: $OutgoingResponse.Init) {
+  public constructor(init?: OutgoingResponseTypes.Init) {
     this.#status = init?.status ?? 200;
     this.#statusText = init?.statusText ?? '';
     this.#headers = init?.headers ?? new Headers();

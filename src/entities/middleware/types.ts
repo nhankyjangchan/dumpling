@@ -1,4 +1,4 @@
-import type { RequestContext } from '~runtime/http/request-context/module';
+import type { RequestContext } from '~runtime/request-context/module';
 
 export namespace MiddlewareTypes {
   export type Init =

@@ -1,3 +1,3 @@
 export { CompilerError } from './errors';
 export { Compiler } from './module';
-export type { $Compiler } from './types';
+export type { CompilerTypes } from './types';

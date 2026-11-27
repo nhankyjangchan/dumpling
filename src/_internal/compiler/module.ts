@@ -1,12 +1,14 @@
-import { RequestContext } from '~runtime/http/request-context/module';
+import { RequestContext } from '~runtime/request-context/module';
 import { CompilerError } from './errors';
 import type { Middleware, MiddlewareTypes } from '~entities/middleware';
 import type { Plugin } from '~entities/plugin/module';
-import type { $Compiler } from './types';
+import type { CompilerTypes } from './types';
 
 export namespace Compiler {
-  export function merge(...routes: readonly $Compiler.ServeRoutes[]): $Compiler.ServeRoutes {
-    const merged: $Compiler.ServeRoutes = {};
+  export function merge(
+    ...routes: readonly CompilerTypes.ServeRoutes[]
+  ): CompilerTypes.ServeRoutes {
+    const merged: CompilerTypes.ServeRoutes = {};
     for (const route of routes) {
       for (const [path, methods] of Object.entries(route)) {
         if (Object.hasOwn(merged, path)) {
@@ -19,31 +21,26 @@ export namespace Compiler {
     return merged;
   }
 
-  export function compile(plugin: Plugin): $Compiler.ServeRoutes {
-    const errors: string = ''; //Verifier.verifyPlugins(plugin);
-    if (errors.length > 0) {
-      const message: string = errors.split(';').join('\n');
-      throw new CompilerError(message);
+  export function compile(plugin: Plugin): CompilerTypes.ServeRoutes {
+    const routes: CompilerTypes.ServeRoutes = {};
+    for (const middleware of plugin.middlewares) {
+      // @ts-expect-error Minor issues with type narrowing
+      (routes[middleware.path] ??= {})[middleware.method] = _compileRoute(plugin);
     }
-    const routes: $Compiler.ServeRoutes = {};
-    // for (const route of plugin.routes) {
-    //   // @ts-expect-error Minor issues with type narrowing
-    //   (routes[route.path] ??= {})[route.method] = _compileRoute(plugin, route);
-    // }
     return routes;
   }
 
-  // function _compileRoute(plugin: Plugin, route: Route): $Compiler.ServeHandler {
-  //   const middlewares: Middleware[] = [...plugin.middlewares, ...route.middlewares];
-  //   const composer: $Compiler.Composer = _composeMiddlewares(middlewares);
-  //   const code: string = _generateCode(composer);
-  //   const { params, args } = _createSegments(composer);
-  //   // oxlint-disable-next-line typescript/no-unsafe-return typescript/no-unsafe-call
-  //   return new Function(...params, code)(RequestContext, plugin, ...args);
-  // }
+  function _compileRoute(plugin: Plugin): CompilerTypes.ServeHandler {
+    const middlewares: Middleware[] = [...plugin.middlewares];
+    const composer: CompilerTypes.Composer = _composeMiddlewares(middlewares);
+    const code: string = _generateCode(composer);
+    const { params, args } = _createSegments(composer);
+    // oxlint-disable-next-line typescript/no-unsafe-return typescript/no-unsafe-call
+    return new Function(...params, code)(RequestContext, plugin, ...args);
+  }
 
-  function _composeMiddlewares(middlewares: readonly Middleware[]): $Compiler.Composer {
-    const composer: $Compiler.Composer = { onRequest: [], onResponse: [], onError: [] };
+  function _composeMiddlewares(middlewares: readonly Middleware[]): CompilerTypes.Composer {
+    const composer: CompilerTypes.Composer = { onRequest: [], onResponse: [], onError: [] };
     for (const middleware of middlewares) {
       if (middleware.hook === 'onRequest') {
         composer.onRequest.push(middleware);
@@ -56,13 +53,17 @@ export namespace Compiler {
     return composer;
   }
 
-  function _generateCode(composer: $Compiler.Composer): string {
+  function _generateCode(composer: CompilerTypes.Composer): string {
     const isAsync: boolean = _isSomeMiddlewareAsync(composer);
     const body: string = _generateBody(composer);
     return `return ${isAsync ? 'async ' : ''}(request, server) => {\n${body}\n};\n`;
   }
 
-  function _isSomeMiddlewareAsync({ onRequest, onResponse, onError }: $Compiler.Composer): boolean {
+  function _isSomeMiddlewareAsync({
+    onRequest,
+    onResponse,
+    onError
+  }: CompilerTypes.Composer): boolean {
     for (const middleware of [...onRequest, ...onResponse, ...onError]) {
       if (middleware.mode === 'async') {
         return true;
@@ -71,7 +72,7 @@ export namespace Compiler {
     return false;
   }
 
-  function _generateBody({ onRequest, onResponse, onError }: $Compiler.Composer): string {
+  function _generateBody({ onRequest, onResponse, onError }: CompilerTypes.Composer): string {
     const onResponseOffset: number = onRequest.length;
     const onErrorOffset: number = onResponseOffset + onResponse.length;
     const lines: string[] = [
@@ -113,7 +114,7 @@ export namespace Compiler {
     onRequest,
     onResponse,
     onError
-  }: $Compiler.Composer): $Compiler.Segments {
+  }: CompilerTypes.Composer): CompilerTypes.Segments {
     const segments: [string[], MiddlewareTypes.Handler[]] = [[], []];
     for (const [id, middleware] of Object.entries([...onRequest, ...onResponse, ...onError])) {
       segments[0].push(`middleware${id}`);

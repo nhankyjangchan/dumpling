@@ -1,6 +1,6 @@
 import { Middleware, MiddlewareValidator, type MiddlewareTypes } from '~entities/middleware';
 import { Plugin, PluginValidator, type PluginTypes } from '~entities/plugin';
-import { Compiler, type $Compiler } from '~internal/compiler';
+import { Compiler, type CompilerTypes } from '~internal/compiler';
 import type { FactoryTypes } from './types';
 
 export namespace Factory {
@@ -70,13 +70,17 @@ export namespace Factory {
     }
   }
 
-  export function compileToRoutes(plugin: Plugin): $Compiler.ServeRoutes {
-    const routes: $Compiler.ServeRoutes[] = [Compiler.compile(plugin)];
+  export function mergeRoutes(...routes: CompilerTypes.ServeRoutes[]): CompilerTypes.ServeRoutes {
+    return Compiler.merge(...routes);
+  }
+
+  export function compileRoutes(plugin: Plugin): CompilerTypes.ServeRoutes {
+    const routes: CompilerTypes.ServeRoutes[] = [Compiler.compile(plugin)];
     _collectSelfRoutes(routes, plugin);
     return Compiler.merge(...routes);
   }
 
-  function _collectSelfRoutes(routes: $Compiler.ServeRoutes[], plugin: Plugin): void {
+  function _collectSelfRoutes(routes: CompilerTypes.ServeRoutes[], plugin: Plugin): void {
     for (const child of plugin.plugins) {
       if (child.scope === 'self') {
         routes.push(Compiler.compile(child));

@@ -1,6 +1,6 @@
-import type { Plugin } from '~entities/plugin';
+import type { Plugin } from '~entities/plugin/module';
 
-export namespace $RequestContext {
+export namespace RequestContextTypes {
   export interface Init {
     readonly app: Plugin;
     readonly server: Bun.Server<WebSocketData>;

@@ -1,4 +1,4 @@
-export namespace $OutgoingResponse {
+export namespace OutgoingResponseTypes {
   export interface Init {
     readonly status?: number;
     readonly statusText?: string;

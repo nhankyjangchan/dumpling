@@ -18,7 +18,7 @@ export namespace PluginValidator {
     let messages: string = '';
     for (const [prop, rule] of rules) {
       if (typeof input[prop] !== 'string' || !rule.test(input[prop])) {
-        messages += CODE + `Invalid format of "Plugin.${prop}"";` + EOL;
+        messages += CODE + `Invalid format of "Plugin.${prop}";` + EOL;
       }
     }
     if (messages.length > 0) {
@@ -34,9 +34,9 @@ export namespace PluginValidator {
     let messages: string = '';
     for (const [prop, rule] of rules) {
       if (!Shared.hasOwn(input, prop)) {
-        messages += CODE + `Plugin must have own property "${prop}"";` + EOL;
+        messages += CODE + `Plugin must have own property "${prop}";` + EOL;
       } else if (typeof input[prop] !== 'string' || !rule.test(input[prop])) {
-        messages += CODE + `Invalid format of "Plugin.${prop}"";` + EOL;
+        messages += CODE + `Invalid format of "Plugin.${prop}";` + EOL;
       }
     }
     if (messages.length > 0) {
