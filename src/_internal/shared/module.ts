@@ -1,16 +1,23 @@
 export namespace Shared {
-  export function assertPlainObject(input: unknown, message: string): void {
-    if (isPlainObject(input)) {
+  export function assertFunction(input: unknown, message: string): void {
+    if (typeof input === 'function') {
       return;
     }
     throw new TypeError(message);
   }
 
-  function isPlainObject(target: unknown): boolean {
+  export function isPlainObject(input: unknown): input is Record<PropertyKey, unknown> {
     return (
-      target !== null
-      && typeof target === 'object'
-      && Object.getPrototypeOf(target) === Object.prototype
+      input !== null
+      && typeof input === 'object'
+      && Object.getPrototypeOf(input) === Object.prototype
     );
+  }
+
+  export function hasOwn<Target extends object, Key extends PropertyKey>(
+    target: Target,
+    key: PropertyKey
+  ): target is Target & Record<Key, unknown> {
+    return Object.hasOwn(target, key);
   }
 }

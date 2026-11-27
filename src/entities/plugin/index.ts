@@ -1,3 +1,4 @@
 export { PluginError } from './errors';
 export { Plugin } from './module';
-export type { $Plugin } from './types';
+export { PluginValidator } from './validator';
+export type { PluginTypes } from './types';

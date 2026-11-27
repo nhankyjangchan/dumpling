@@ -1,9 +1,7 @@
-import { Verifier } from '~internal/verifier/module';
 import { RequestContext } from '~runtime/http/request-context/module';
 import { CompilerError } from './errors';
-import type { Middleware, $Middleware } from '~entities/middleware';
+import type { Middleware, MiddlewareTypes } from '~entities/middleware';
 import type { Plugin } from '~entities/plugin/module';
-import type { Route } from '~entities/route/module';
 import type { $Compiler } from './types';
 
 export namespace Compiler {
@@ -22,27 +20,27 @@ export namespace Compiler {
   }
 
   export function compile(plugin: Plugin): $Compiler.ServeRoutes {
-    const errors: string = Verifier.verifyPlugins(plugin);
+    const errors: string = ''; //Verifier.verifyPlugins(plugin);
     if (errors.length > 0) {
       const message: string = errors.split(';').join('\n');
       throw new CompilerError(message);
     }
     const routes: $Compiler.ServeRoutes = {};
-    for (const route of plugin.routes) {
-      // @ts-expect-error Minor issues with type narrowing
-      (routes[route.path] ??= {})[route.method] = _compileRoute(plugin, route);
-    }
+    // for (const route of plugin.routes) {
+    //   // @ts-expect-error Minor issues with type narrowing
+    //   (routes[route.path] ??= {})[route.method] = _compileRoute(plugin, route);
+    // }
     return routes;
   }
 
-  function _compileRoute(plugin: Plugin, route: Route): $Compiler.ServeHandler {
-    const middlewares: Middleware[] = [...plugin.middlewares, ...route.middlewares];
-    const composer: $Compiler.Composer = _composeMiddlewares(middlewares);
-    const code: string = _generateCode(composer);
-    const { params, args } = _createSegments(composer);
-    // oxlint-disable-next-line typescript/no-unsafe-return typescript/no-unsafe-call
-    return new Function(...params, code)(RequestContext, plugin, ...args);
-  }
+  // function _compileRoute(plugin: Plugin, route: Route): $Compiler.ServeHandler {
+  //   const middlewares: Middleware[] = [...plugin.middlewares, ...route.middlewares];
+  //   const composer: $Compiler.Composer = _composeMiddlewares(middlewares);
+  //   const code: string = _generateCode(composer);
+  //   const { params, args } = _createSegments(composer);
+  //   // oxlint-disable-next-line typescript/no-unsafe-return typescript/no-unsafe-call
+  //   return new Function(...params, code)(RequestContext, plugin, ...args);
+  // }
 
   function _composeMiddlewares(middlewares: readonly Middleware[]): $Compiler.Composer {
     const composer: $Compiler.Composer = { onRequest: [], onResponse: [], onError: [] };
@@ -116,7 +114,7 @@ export namespace Compiler {
     onResponse,
     onError
   }: $Compiler.Composer): $Compiler.Segments {
-    const segments: [string[], $Middleware.Handler[]] = [[], []];
+    const segments: [string[], MiddlewareTypes.Handler[]] = [[], []];
     for (const [id, middleware] of Object.entries([...onRequest, ...onResponse, ...onError])) {
       segments[0].push(`middleware${id}`);
       segments[1].push(middleware.handler);

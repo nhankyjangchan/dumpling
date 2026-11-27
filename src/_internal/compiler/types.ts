@@ -1,9 +1,8 @@
-import type { Middleware, $Middleware } from '~entities/middleware';
-import type { $Route } from '~entities/route/types';
+import type { Middleware, MiddlewareTypes } from '~entities/middleware';
 import type { $RequestContext } from '~runtime/http/request-context/types';
 
 export namespace $Compiler {
-  export type ServeRoutes = Bun.Serve.Routes<$RequestContext.WebSocketData, $Route.Path>;
+  export type ServeRoutes = Bun.Serve.Routes<$RequestContext.WebSocketData, MiddlewareTypes.Path>;
 
   export type ServeHandler = Bun.Serve.Handler<
     Bun.BunRequest,
@@ -19,6 +18,6 @@ export namespace $Compiler {
 
   export interface Segments {
     readonly params: string[];
-    readonly args: $Middleware.Handler[];
+    readonly args: MiddlewareTypes.Handler[];
   }
 }

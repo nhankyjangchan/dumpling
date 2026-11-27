@@ -1,3 +1,4 @@
 export { MiddlewareError } from './errors';
 export { Middleware } from './module';
-export type { $Middleware } from './types';
+export { MiddlewareValidator } from './validator';
+export type { MiddlewareTypes } from './types';

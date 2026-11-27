@@ -1,2 +1,2 @@
 export { Factory } from './module';
-export type { $Factory } from './types';
+export type { FactoryTypes } from './types';

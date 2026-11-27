@@ -1,13 +1,11 @@
 import type { Middleware } from '~entities/middleware/module';
-import type { Route } from '~entities/route/module';
 import type { Plugin } from './module';
 
-export namespace $Plugin {
+export namespace PluginTypes {
   export interface View extends Init {
     readonly status: Status;
-    readonly middlewares: IterableIterator<Middleware>;
     readonly plugins: IterableIterator<Plugin>;
-    readonly routes: IterableIterator<Route>;
+    readonly middlewares: IterableIterator<Middleware>;
   }
 
   export interface Init {
@@ -17,6 +15,5 @@ export namespace $Plugin {
 
   export type Name = `${string}@plugin`;
   export type Scope = 'self' | 'global';
-
   export type Status = 'pending' | 'ready' | 'failed';
 }

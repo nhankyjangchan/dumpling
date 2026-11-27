@@ -1,6 +1,6 @@
 import type { RequestContext } from '~runtime/http/request-context/module';
 
-export namespace $Middleware {
+export namespace MiddlewareTypes {
   export type Init =
     | InitVariant<'async', 'halt'>
     | InitVariant<'async', 'pass'>
@@ -16,6 +16,8 @@ export namespace $Middleware {
   interface CommonInit {
     readonly name: Name;
     readonly hook: Hook;
+    readonly path: Path;
+    readonly method: Method;
   }
 
   type HandlerReturn<
@@ -33,6 +35,8 @@ export namespace $Middleware {
   export type Hook = 'onRequest' | 'onResponse' | 'onError';
   export type Mode = 'async' | 'sync';
   export type Flow = 'halt' | 'pass';
+  export type Path = `/${string}`;
+  export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' | 'ALL';
   export type Handler = InitHandler<MaybeResponse | Promise<MaybeResponse>>;
 
   type InitHandler<Out> = (rc: RequestContext) => Out;
