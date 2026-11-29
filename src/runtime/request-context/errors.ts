@@ -1,15 +1,16 @@
-import { OutgoingResponse, type OutgoingResponseTypes } from '~runtime/outgoing-response';
+import type { RequestContextTypes } from './types';
 
 export class RequestContextError extends Error {
-  readonly #response: OutgoingResponse;
+  readonly #response: Response;
 
-  public constructor(init: OutgoingResponseTypes.Init = {}) {
-    super(init.statusText ?? 'Internal Server Error');
+  public constructor(init?: RequestContextTypes.ResponseInit) {
+    const { status = 500, body = null, ...rest } = init ?? {};
+    super();
     this.name = 'RequestContextError';
-    this.#response = new OutgoingResponse({ status: 500, ...init });
+    this.#response = new Response(body, { status, ...rest });
   }
 
-  public get response(): OutgoingResponse {
+  public get response(): Response {
     return this.#response;
   }
 }

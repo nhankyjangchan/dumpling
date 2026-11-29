@@ -1,12 +1,12 @@
-import { Shared } from '~internal/shared/module';
+import { Shared, type SharedTypes } from '~internal/shared';
 import { PluginError } from './errors';
 import { Plugin } from './module';
 
 export namespace PluginValidator {
-  const rules: [keyof Plugin, RegExp][] = [
+  const rules: SharedTypes.ValidationRulesOf<Plugin> = [
     ['name', /^[a-z0-9_-]+@plugin$/i],
     ['scope', /^(?:self|global)$/]
-  ] as const;
+  ];
 
   const EOL = '~/e';
   const CODE = 'PLUGIN::';

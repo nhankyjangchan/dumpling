@@ -1,4 +1,3 @@
-import { OutgoingResponse, type OutgoingResponseTypes } from '~runtime/outgoing-response';
 import { RequestContextError } from './errors';
 import type { Plugin } from '~entities/plugin/module';
 import type { RequestContextTypes } from './types';
@@ -8,7 +7,6 @@ export class RequestContext {
   readonly #server: Bun.Server<RequestContextTypes.WebSocketData>;
   readonly #request: Bun.BunRequest<string>;
 
-  #response?: OutgoingResponse;
   #error?: RequestContextError;
   #state?: RequestContextTypes.State;
 
@@ -33,10 +31,6 @@ export class RequestContext {
     return this.#request;
   }
 
-  public get response(): OutgoingResponse {
-    return (this.#response ??= new OutgoingResponse());
-  }
-
   public get error(): RequestContextError {
     return (this.#error ??= new RequestContextError());
   }
@@ -54,15 +48,15 @@ export class RequestContext {
     return contentType?.toLowerCase().includes(type) ?? false;
   }
 
-  public raise(init?: OutgoingResponseTypes.Init): never {
-    this.#error ??= new RequestContextError(init);
-    throw this.#error;
+  public raise(init?: RequestContextTypes.ResponseInit): never {
+    throw (this.#error = new RequestContextError(init));
   }
 
-  public build(): Response | undefined {
+  public build(init?: RequestContextTypes.ResponseInit): Response | undefined {
     if (!this.shouldBuild) {
       return undefined;
     }
-    return this.response.build();
+    const { status = 200, body = null, ...rest } = init ?? {};
+    return new Response(body, { status, ...rest });
   }
 }

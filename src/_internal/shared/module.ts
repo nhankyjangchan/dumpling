@@ -1,3 +1,5 @@
+import type { SharedTypes } from './types';
+
 export namespace Shared {
   export function assertFunction(input: unknown, message: string): void {
     if (typeof input === 'function') {
@@ -6,7 +8,7 @@ export namespace Shared {
     throw new TypeError(message);
   }
 
-  export function isPlainObject(input: unknown): input is Record<PropertyKey, unknown> {
+  export function isPlainObject(input: unknown): input is SharedTypes.PlainObject {
     return (
       input !== null
       && typeof input === 'object'
