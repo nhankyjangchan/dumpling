@@ -29,9 +29,12 @@
     "noResolve": false,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "~internal/*": ["./src/_internal/*"],
-      "~entities/*": ["./src/entities/*"],
-      "~runtime/*": ["./src/runtime/*"]
+      "~guards/*": ["./src/_guards/*"],
+      "~compiler/*": ["./src/compiler/*"],
+      "~factory/*": ["./src/factory/*"],
+      "~middleware/*": ["./src/middleware/*"],
+      "~plugin/*": ["./src/plugin/*"],
+      "~request-context/*": ["./src/request-context/*"]
     },
     "resolveJsonModule": true,
     "resolvePackageJsonExports": true,

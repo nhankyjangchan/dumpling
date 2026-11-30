@@ -1,6 +1,6 @@
-import { Middleware, type MiddlewareTypes } from '~entities/middleware';
+import { Middleware, type MiddlewareTypes } from '~middleware/index';
 import { PluginError } from './errors';
-import type { SharedTypes } from '~internal/shared/types';
+import type { GuardsTypes } from '~guards/index';
 import type { PluginTypes } from './types';
 
 export class Plugin {
@@ -111,7 +111,7 @@ export class Plugin {
     this.#plugins.set(name, plugin);
   }
 
-  #assertInstance(input: unknown, ExpectedClass: SharedTypes.AnyConstructor): void {
+  #assertInstance(input: unknown, ExpectedClass: GuardsTypes.AnyConstructor): void {
     if (input instanceof ExpectedClass) {
       return;
     }

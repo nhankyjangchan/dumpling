@@ -1,12 +1,12 @@
-import { Shared, type SharedTypes } from '~internal/shared';
-import { RequestContext } from '~runtime/request-context/module';
+import { Guards, type GuardsTypes } from '~guards/index';
+import { RequestContext } from '~request-context/module';
 import { CompilerError } from './errors';
-import type { Middleware, MiddlewareTypes } from '~entities/middleware';
-import type { Plugin } from '~entities/plugin/module';
+import type { Middleware, MiddlewareTypes } from '~middleware/index';
+import type { Plugin } from '~plugin/module';
 import type { CompilerTypes } from './types';
 
 export namespace Compiler {
-  type Dictionary = SharedTypes.Dictionary;
+  type Dictionary = GuardsTypes.Dictionary;
   type ServeRoutes = CompilerTypes.ServeRoutes;
   type Composer = CompilerTypes.Composer;
   type ServeHandler = CompilerTypes.ServeHandler;
@@ -42,9 +42,9 @@ export namespace Compiler {
 
   function _mergeMethodsInto(target: Dictionary, source: Dictionary, path: string): void {
     for (const [method, handler] of Object.entries(source)) {
-      if (Shared.hasOwn(target, method)) {
+      if (Guards.hasOwn(target, method)) {
         throw new CompilerError(`"${method} ${path}" already registered;`);
-      }
+      } // @ts-ignore
       target[method] = handler;
     }
   }

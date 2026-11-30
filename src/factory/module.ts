@@ -1,6 +1,6 @@
-import { Middleware, MiddlewareValidator, type MiddlewareTypes } from '~entities/middleware';
-import { Plugin, PluginValidator, type PluginTypes } from '~entities/plugin';
-import { Compiler, type CompilerTypes } from '~internal/compiler';
+import { Compiler, type CompilerTypes } from '~compiler/index';
+import { Middleware, MiddlewareValidator, type MiddlewareTypes } from '~middleware/index';
+import { Plugin, PluginValidator, type PluginTypes } from '~plugin/index';
 import type { FactoryTypes } from './types';
 
 export namespace Factory {

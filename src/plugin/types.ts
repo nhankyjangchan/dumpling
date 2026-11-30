@@ -1,4 +1,4 @@
-import type { Middleware } from '~entities/middleware/module';
+import type { Middleware } from '~middleware/module';
 import type { Plugin } from './module';
 
 export namespace PluginTypes {

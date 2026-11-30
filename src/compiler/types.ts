@@ -1,5 +1,5 @@
-import type { Middleware, MiddlewareTypes } from '~entities/middleware';
-import type { RequestContextTypes } from '~runtime/request-context/types';
+import type { Middleware, MiddlewareTypes } from '~middleware/index';
+import type { RequestContextTypes } from '~request-context/index';
 
 export namespace CompilerTypes {
   export type ServeRoutes = Bun.Serve.Routes<

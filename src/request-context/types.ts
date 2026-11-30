@@ -1,4 +1,4 @@
-import type { Plugin } from '~entities/plugin/module';
+import type { Plugin } from '~plugin/module';
 
 export namespace RequestContextTypes {
   export interface Init {
