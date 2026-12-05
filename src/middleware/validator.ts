@@ -1,10 +1,11 @@
 import { Guards, type GuardsTypes } from '~guards/index';
 import { MiddlewareError } from './errors';
 import { Middleware } from './module';
+import type { MiddlewareTypes } from './types';
 
 export namespace MiddlewareValidator {
   const rules: GuardsTypes.ValidationRulesOf<Middleware> = [
-    ['name', /^[a-z0-9_-]+@middleware$/i],
+    ['name', /^[a-zA-Z0-9_-]+@middleware$/],
     ['hook', /^on(?:Request|Response|Error)$/],
     ['mode', /^(?:async|sync)$/],
     ['flow', /^(?:halt|pass)$/],
@@ -15,7 +16,7 @@ export namespace MiddlewareValidator {
   const EOL = '~/e';
   const CODE = 'MIDDLEWARE::';
 
-  export function assertInstance(input: unknown): void {
+  export function assertInstance(input: unknown): asserts input is Middleware {
     if (!(input instanceof Middleware)) {
       throw new MiddlewareError(CODE + 'Input is not an instance of Middleware;');
     }
@@ -32,7 +33,7 @@ export namespace MiddlewareValidator {
     }
   }
 
-  export function assertInit(input: unknown): void {
+  export function assertInit(input: unknown): asserts input is MiddlewareTypes.Init {
     Guards.assertPlainObject(input, CODE + 'Middleware init must be a plain object;');
     if (!Guards.hasOwn(input, 'handler')) {
       throw new MiddlewareError(CODE + 'Middleware must have own property "handler";');

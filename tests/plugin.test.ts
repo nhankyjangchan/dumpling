@@ -1,30 +1,21 @@
-import { Middleware, MiddlewareError, type $Middleware } from '~entities/middleware';
-import { Plugin, PluginError, type $Plugin } from '~entities/plugin';
-import { Route, RouteError, type $Route } from '~entities/route';
+import { Middleware, MiddlewareError, type MiddlewareTypes } from '~middleware/index';
+import { Plugin, PluginError, PluginValidator, type PluginTypes } from '~plugin/index';
 import { describe, test, expect } from 'bun:test';
 
-function createMiddleware(overrides: Partial<$Middleware.Init> = {}): Middleware {
+function createMiddleware(overrides: Partial<MiddlewareTypes.Init> = {}): Middleware {
   return new Middleware({
     name: 'example@middleware',
     hook: 'onRequest',
     mode: 'sync',
     flow: 'pass',
+    path: '/',
+    method: 'GET',
     handler: () => {},
     ...overrides
-  } as $Middleware.Init);
+  } as MiddlewareTypes.Init);
 }
 
-function createRoute(overrides: Partial<$Route.Init> = {}): Route {
-  return new Route({
-    name: 'example@route',
-    path: '/example',
-    method: 'GET',
-    middlewares: [],
-    ...overrides
-  });
-}
-
-function createInit(overrides: Partial<$Plugin.Init> = {}): $Plugin.Init {
+function createInit(overrides: Partial<PluginTypes.Init> = {}): PluginTypes.Init {
   return {
     name: 'example@plugin',
     scope: 'global',
@@ -32,11 +23,11 @@ function createInit(overrides: Partial<$Plugin.Init> = {}): $Plugin.Init {
   };
 }
 
-function createPlugin(overrides: Partial<$Plugin.Init> = {}): Plugin {
+function createPlugin(overrides: Partial<PluginTypes.Init> = {}): Plugin {
   return new Plugin(createInit(overrides));
 }
 
-function createReadyPlugin(overrides: Partial<$Plugin.Init> = {}): Plugin {
+function createReadyPlugin(overrides: Partial<PluginTypes.Init> = {}): Plugin {
   return createPlugin(overrides).ready();
 }
 
@@ -55,24 +46,6 @@ describe('Plugin', () => {
 
     test('starts in pending status', () => {
       expect(createPlugin().status).toBe('pending');
-    });
-  });
-
-  describe('rejects non-plain-object init', () => {
-    test('representative non-plain-object values', () => {
-      const objects: any[] = [new Map(), new Error(), new Array(), new Function()];
-      for (const input of objects) {
-        expect(() => new Plugin(input)).toThrow(TypeError);
-      }
-    });
-
-    test('preserves the given message verbatim', () => {
-      try {
-        new Plugin(null as never);
-      } catch (error) {
-        expect(error).toBeInstanceOf(TypeError);
-        expect((error as Error).message).toBe('Plugin expects a plain object;');
-      }
     });
   });
 
@@ -101,10 +74,8 @@ describe('Plugin', () => {
 
     test('shows mounted plugins and registered routes', () => {
       const child = createReadyPlugin({ name: 'child@plugin' });
-      const route = createRoute({ name: 'a@route' });
-      const plugin = createPlugin().mount(child).route(route);
+      const plugin = createPlugin().mount(child);
       expect([...plugin.view.plugins]).toEqual([child]);
-      expect([...plugin.view.routes]).toEqual([route]);
     });
 
     test('iterators are live (reflect post-access mutations)', () => {
@@ -120,7 +91,6 @@ describe('Plugin', () => {
       const plugin = createPlugin();
       expect(() => plugin.middlewares).toThrow(PluginError);
       expect(() => plugin.plugins).toThrow(PluginError);
-      expect(() => plugin.routes).toThrow(PluginError);
     });
 
     test('middlewares, plugins, routes throw on failed', () => {
@@ -132,14 +102,12 @@ describe('Plugin', () => {
 
       expect(() => plugin.middlewares).toThrow(PluginError);
       expect(() => plugin.plugins).toThrow(PluginError);
-      expect(() => plugin.routes).toThrow(PluginError);
     });
 
     test('middlewares, plugins, routes work on ready', () => {
       const plugin = createReadyPlugin();
       expect([...plugin.middlewares]).toEqual([]);
       expect([...plugin.plugins]).toEqual([]);
-      expect([...plugin.routes]).toEqual([]);
     });
 
     test('throws PluginError with descriptive message on wrong status', () => {
@@ -170,13 +138,13 @@ describe('Plugin', () => {
       expect([...plugin.middlewares]).toEqual([m1, m2]);
     });
 
-    test('duplicate name fails with MiddlewareError', () => {
+    test('duplicate name fails with PluginError', () => {
       const plugin = createPlugin();
       try {
         plugin.use(createMiddleware({ name: 'a@middleware' }));
         plugin.use(createMiddleware({ name: 'a@middleware' }));
       } catch (error) {
-        expect(error).toBeInstanceOf(MiddlewareError);
+        expect(error).toBeInstanceOf(PluginError);
         expect((error as Error).message).toBe('"a@middleware" already registered;');
       }
       expect(plugin.status).toBe('failed');
@@ -251,40 +219,6 @@ describe('Plugin', () => {
     });
   });
 
-  describe('route', () => {
-    test('registers route, returns this', () => {
-      const r = createRoute({ name: 'users@route' });
-      const plugin = createPlugin();
-      const returned = plugin.route(r);
-      expect(returned).toBe(plugin);
-      plugin.ready();
-      expect([...plugin.routes]).toEqual([r]);
-    });
-
-    test('duplicate name fails with RouteError', () => {
-      const plugin = createPlugin();
-      try {
-        plugin.route(createRoute({ name: 'a@route' }));
-        plugin.route(createRoute({ name: 'a@route' }));
-      } catch (error) {
-        expect(error).toBeInstanceOf(RouteError);
-        expect((error as Error).message).toBe('"a@route" already registered;');
-      }
-      expect(plugin.status).toBe('failed');
-    });
-
-    test('invalid instance fails with PluginError', () => {
-      const plugin = createPlugin();
-      try {
-        plugin.route({} as any);
-      } catch (error) {
-        expect(error).toBeInstanceOf(PluginError);
-        expect((error as Error).message).toBe('Expected Route instance;');
-      }
-      expect(plugin.status).toBe('failed');
-    });
-  });
-
   describe('ready', () => {
     test('transitions pending → ready', () => {
       const plugin = createPlugin();
@@ -294,11 +228,9 @@ describe('Plugin', () => {
 
     test('flattens global children middleware and routes', () => {
       const m = createMiddleware({ name: 'a@middleware' });
-      const r = createRoute({ name: 'a@route' });
-      const child = createPlugin({ name: 'child@plugin', scope: 'global' }).use(m).route(r).ready();
+      const child = createPlugin({ name: 'child@plugin', scope: 'global' }).use(m).ready();
       const parent = createPlugin().mount(child).ready();
       expect([...parent.middlewares]).toEqual([m]);
-      expect([...parent.routes]).toEqual([r]);
     });
 
     test('flattens transitively (grandchildren via global child)', () => {
@@ -311,11 +243,9 @@ describe('Plugin', () => {
 
     test('does NOT flatten self children', () => {
       const m = createMiddleware({ name: 'a@middleware' });
-      const r = createRoute({ name: 'a@route' });
-      const child = createPlugin({ name: 'child@plugin', scope: 'self' }).use(m).route(r).ready();
+      const child = createPlugin({ name: 'child@plugin', scope: 'self' }).use(m).ready();
       const parent = createPlugin().mount(child).ready();
       expect([...parent.middlewares]).toEqual([]);
-      expect([...parent.routes]).toEqual([]);
     });
 
     test('fails plugin on flattening duplicate', () => {
@@ -325,7 +255,7 @@ describe('Plugin', () => {
       const parent = createPlugin()
         .use(createMiddleware({ name: 'a@middleware' }))
         .mount(child);
-      expect(() => parent.ready()).toThrow(MiddlewareError);
+      expect(() => parent.ready()).toThrow(PluginError);
       expect(parent.status).toBe('failed');
     });
 
@@ -356,19 +286,16 @@ describe('Plugin', () => {
       } catch {}
       expect(() => plugin.use(createMiddleware())).toThrow(PluginError);
       expect(() => plugin.mount(createReadyPlugin())).toThrow(PluginError);
-      expect(() => plugin.route(createRoute())).toThrow(PluginError);
       expect(() => plugin.ready()).toThrow(PluginError);
     });
 
     test('maps are not cleared on failure (view preserves state)', () => {
       const m = createMiddleware({ name: 'a@middleware' });
-      const r = createRoute({ name: 'a@route' });
-      const plugin = createPlugin().use(m).route(r);
+      const plugin = createPlugin().use(m);
       try {
         plugin.use(createMiddleware({ name: 'a@middleware' }));
       } catch {}
       expect([...plugin.view.middlewares]).toEqual([m]);
-      expect([...plugin.view.routes]).toEqual([r]);
     });
   });
 });

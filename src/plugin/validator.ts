@@ -1,17 +1,18 @@
 import { Guards, type GuardsTypes } from '~guards/index';
 import { PluginError } from './errors';
 import { Plugin } from './module';
+import type { PluginTypes } from './types';
 
 export namespace PluginValidator {
   const rules: GuardsTypes.ValidationRulesOf<Plugin> = [
-    ['name', /^[a-z0-9_-]+@plugin$/i],
+    ['name', /^[a-zA-Z0-9_-]+@plugin$/],
     ['scope', /^(?:self|global)$/]
   ];
 
   const EOL = '~/e';
   const CODE = 'PLUGIN::';
 
-  export function assertInstance(input: unknown): void {
+  export function assertInstance(input: unknown): asserts input is Plugin {
     if (!(input instanceof Plugin)) {
       throw new PluginError(CODE + 'Input is not an instance of Plugin;');
     }
@@ -27,7 +28,7 @@ export namespace PluginValidator {
     }
   }
 
-  export function assertInit(input: unknown): void {
+  export function assertInit(input: unknown): asserts input is PluginTypes.Init {
     Guards.assertPlainObject(input, CODE + 'Plugin init must be a plain object;');
     let messages: string = '';
     for (const [prop, rule] of rules) {

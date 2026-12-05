@@ -9,11 +9,11 @@ export namespace Factory {
     return new Middleware(init);
   }
 
-  export function assertMiddleware(input: unknown): void {
+  export function assertMiddleware(input: unknown): asserts input is Middleware {
     MiddlewareValidator.assertInstance(input);
   }
 
-  export function assertMiddlewareInit(input: unknown): void {
+  export function assertMiddlewareInit(input: unknown): asserts input is MiddlewareTypes.Init {
     MiddlewareValidator.assertInit(input);
   }
 
@@ -38,11 +38,11 @@ export namespace Factory {
     return new Plugin(init);
   }
 
-  export function assertPlugin(input: unknown): void {
+  export function assertPlugin(input: unknown): asserts input is Plugin {
     PluginValidator.assertInstance(input);
   }
 
-  export function assertPluginInit(input: unknown): void {
+  export function assertPluginInit(input: unknown): asserts input is PluginTypes.Init {
     PluginValidator.assertInit(input);
   }
 
