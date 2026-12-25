@@ -9,7 +9,7 @@ export namespace MiddlewareValidator {
     ['hook', /^on(?:Request|Response|Error)$/],
     ['mode', /^(?:async|sync)$/],
     ['flow', /^(?:halt|pass)$/],
-    ['path', /^\//],
+    ['prefix', /^\//],
     ['method', /^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|ALL)$/]
   ];
 
@@ -18,7 +18,7 @@ export namespace MiddlewareValidator {
 
   export function assertInstance(input: unknown): asserts input is Middleware {
     if (!(input instanceof Middleware)) {
-      throw new MiddlewareError(CODE + 'Input is not an instance of Middleware;');
+      throw new TypeError(CODE + 'Input is not an instance of Middleware;');
     }
     Guards.assertFunction(input.handler, CODE + '"Middleware.handler" must be a function;');
     let messages: string = '';
@@ -36,7 +36,7 @@ export namespace MiddlewareValidator {
   export function assertInit(input: unknown): asserts input is MiddlewareTypes.Init {
     Guards.assertPlainObject(input, CODE + 'Middleware init must be a plain object;');
     if (!Guards.hasOwn(input, 'handler')) {
-      throw new MiddlewareError(CODE + 'Middleware must have own property "handler";');
+      throw new TypeError(CODE + 'Middleware must have own property "handler";');
     }
     Guards.assertFunction(input.handler, CODE + '"Middleware.handler" must be a function;');
     let messages: string = '';

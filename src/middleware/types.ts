@@ -16,7 +16,7 @@ export namespace MiddlewareTypes {
   interface CommonInit {
     readonly name: Name;
     readonly hook: Hook;
-    readonly path: Path;
+    readonly prefix: Prefix;
     readonly method: Method;
   }
 
@@ -35,7 +35,7 @@ export namespace MiddlewareTypes {
   export type Hook = 'onRequest' | 'onResponse' | 'onError';
   export type Mode = 'async' | 'sync';
   export type Flow = 'halt' | 'pass';
-  export type Path = `/${string}`;
+  export type Prefix = `/${string}`;
   export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' | 'ALL';
   export type Handler = InitHandler<MaybeResponse | Promise<MaybeResponse>>;
 

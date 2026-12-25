@@ -5,26 +5,24 @@ import type { PluginTypes } from './types';
 
 export class Plugin {
   readonly #name: PluginTypes.Name;
-  readonly #scope: PluginTypes.Scope;
+  readonly #prefix: PluginTypes.Prefix;
 
-  readonly #plugins: Map<PluginTypes.Name, Plugin>;
-  readonly #middlewares: Map<MiddlewareTypes.Name, Middleware>;
+  readonly #plugins: Map<PluginTypes.Name, Plugin> = new Map();
+  readonly #middlewares: Map<MiddlewareTypes.Name, Middleware> = new Map();
 
   #status: PluginTypes.Status = 'pending';
 
   public constructor(init: PluginTypes.Init) {
     this.#name = init.name;
-    this.#scope = init.scope;
-    this.#plugins = new Map();
-    this.#middlewares = new Map();
+    this.#prefix = init.prefix;
   }
 
   public get name(): PluginTypes.Name {
     return this.#name;
   }
 
-  public get scope(): PluginTypes.Scope {
-    return this.#scope;
+  public get prefix(): PluginTypes.Prefix {
+    return this.#prefix;
   }
 
   public get status(): PluginTypes.Status {
@@ -34,7 +32,7 @@ export class Plugin {
   public get view(): PluginTypes.View {
     return {
       name: this.#name,
-      scope: this.#scope,
+      prefix: this.#prefix,
       status: this.#status,
       plugins: this.#plugins.values(),
       middlewares: this.#middlewares.values()
@@ -52,7 +50,7 @@ export class Plugin {
   }
 
   public use(...middlewares: readonly Middleware[]): this {
-    this.#assertStatus('pending', 'use');
+    this.#assertStatus('pending', 'use()');
     for (const middleware of middlewares) {
       this.#registerMiddleware(middleware);
     }
@@ -60,7 +58,7 @@ export class Plugin {
   }
 
   public mount(...plugins: readonly Plugin[]): this {
-    this.#assertStatus('pending', 'mount');
+    this.#assertStatus('pending', 'mount()');
     for (const plugin of plugins) {
       this.#registerPlugin(plugin);
     }
@@ -68,22 +66,17 @@ export class Plugin {
   }
 
   public ready(): this {
-    this.#assertStatus('pending', 'ready');
-    for (const plugin of this.#plugins.values()) {
-      if (plugin.scope === 'global') {
-        this.use(...plugin.middlewares);
-      }
-    }
+    this.#assertStatus('pending', 'ready()');
     this.#status = 'ready';
     return this;
   }
 
-  #assertStatus(expected: PluginTypes.Status, access: keyof Plugin): void {
+  #assertStatus(expected: PluginTypes.Status, member: GuardsTypes.MembersOf<Plugin>): void {
     const actual: PluginTypes.Status = this.#status;
     if (actual === expected) {
       return;
     }
-    const message = `"${this.#name}.${access}" expects ${expected}, got ${actual};`;
+    const message = `"${this.#name}.${member}" expects ${expected}, got ${actual};`;
     throw new PluginError(message);
   }
 

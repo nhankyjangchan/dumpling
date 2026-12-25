@@ -6,7 +6,7 @@ import type { PluginTypes } from './types';
 export namespace PluginValidator {
   const rules: GuardsTypes.ValidationRulesOf<Plugin> = [
     ['name', /^[a-zA-Z0-9_-]+@plugin$/],
-    ['scope', /^(?:self|global)$/]
+    ['prefix', /^\//]
   ];
 
   const EOL = '~/e';
@@ -14,7 +14,7 @@ export namespace PluginValidator {
 
   export function assertInstance(input: unknown): asserts input is Plugin {
     if (!(input instanceof Plugin)) {
-      throw new PluginError(CODE + 'Input is not an instance of Plugin;');
+      throw new TypeError(CODE + 'Input is not an instance of Plugin;');
     }
     let messages: string = '';
     for (const [prop, rule] of rules) {

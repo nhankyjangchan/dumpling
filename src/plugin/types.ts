@@ -10,10 +10,10 @@ export namespace PluginTypes {
 
   export interface Init {
     readonly name: Name;
-    readonly scope: Scope;
+    readonly prefix: Prefix;
   }
 
   export type Name = `${string}@plugin`;
-  export type Scope = 'self' | 'global';
+  export type Prefix = `/${string}`;
   export type Status = 'pending' | 'ready' | 'failed';
 }

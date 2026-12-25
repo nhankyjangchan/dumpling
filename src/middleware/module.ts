@@ -5,7 +5,7 @@ export class Middleware {
   readonly #hook: MiddlewareTypes.Hook;
   readonly #mode: MiddlewareTypes.Mode;
   readonly #flow: MiddlewareTypes.Flow;
-  readonly #path: MiddlewareTypes.Path;
+  readonly #prefix: MiddlewareTypes.Prefix;
   readonly #method: MiddlewareTypes.Method;
   readonly #handler: MiddlewareTypes.Handler;
 
@@ -14,7 +14,7 @@ export class Middleware {
     this.#hook = init.hook;
     this.#mode = init.mode;
     this.#flow = init.flow;
-    this.#path = init.path;
+    this.#prefix = init.prefix;
     this.#method = init.method;
     this.#handler = init.handler;
   }
@@ -35,8 +35,8 @@ export class Middleware {
     return this.#flow;
   }
 
-  public get path(): MiddlewareTypes.Path {
-    return this.#path;
+  public get prefix(): MiddlewareTypes.Prefix {
+    return this.#prefix;
   }
 
   public get method(): MiddlewareTypes.Method {
