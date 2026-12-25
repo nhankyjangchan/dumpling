@@ -1,5 +1,5 @@
 import { RequestContextError } from './errors';
-import type { Plugin } from '~entities/plugin/module';
+import type { Plugin } from '~plugin/module';
 import type { RequestContextTypes } from './types';
 
 export class RequestContext {

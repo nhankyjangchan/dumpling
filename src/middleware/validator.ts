@@ -1,25 +1,26 @@
-import { Shared, type SharedTypes } from '~internal/shared';
+import { Guards, type GuardsTypes } from '~guards/index';
 import { MiddlewareError } from './errors';
 import { Middleware } from './module';
+import type { MiddlewareTypes } from './types';
 
 export namespace MiddlewareValidator {
-  const rules: SharedTypes.ValidationRulesOf<Middleware> = [
-    ['name', /^[a-z0-9_-]+@middleware$/i],
+  const rules: GuardsTypes.ValidationRulesOf<Middleware> = [
+    ['name', /^[a-zA-Z0-9_-]+@middleware$/],
     ['hook', /^on(?:Request|Response|Error)$/],
     ['mode', /^(?:async|sync)$/],
     ['flow', /^(?:halt|pass)$/],
-    ['path', /^\//],
+    ['prefix', /^\//],
     ['method', /^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|ALL)$/]
   ];
 
   const EOL = '~/e';
   const CODE = 'MIDDLEWARE::';
 
-  export function assertInstance(input: unknown): void {
+  export function assertInstance(input: unknown): asserts input is Middleware {
     if (!(input instanceof Middleware)) {
-      throw new MiddlewareError(CODE + 'Input is not an instance of Middleware;');
+      throw new TypeError(CODE + 'Input is not an instance of Middleware;');
     }
-    Shared.assertFunction(input.handler, CODE + '"Middleware.handler" must be a function;');
+    Guards.assertFunction(input.handler, CODE + '"Middleware.handler" must be a function;');
     let messages: string = '';
     for (const [prop, rule] of rules) {
       if (typeof input[prop] !== 'string' || !rule.test(input[prop])) {
@@ -32,17 +33,15 @@ export namespace MiddlewareValidator {
     }
   }
 
-  export function assertInit(input: unknown): void {
-    if (!Shared.isPlainObject(input)) {
-      throw new MiddlewareError(CODE + 'Middleware init must be a plain object;');
+  export function assertInit(input: unknown): asserts input is MiddlewareTypes.Init {
+    Guards.assertPlainObject(input, CODE + 'Middleware init must be a plain object;');
+    if (!Guards.hasOwn(input, 'handler')) {
+      throw new TypeError(CODE + 'Middleware must have own property "handler";');
     }
-    if (!Shared.hasOwn(input, 'handler')) {
-      throw new MiddlewareError(CODE + 'Middleware must have own property "handler";');
-    }
-    Shared.assertFunction(input['handler'], CODE + '"Middleware.handler" must be a function;');
+    Guards.assertFunction(input.handler, CODE + '"Middleware.handler" must be a function;');
     let messages: string = '';
     for (const [prop, rule] of rules) {
-      if (!Shared.hasOwn(input, prop)) {
+      if (!Guards.hasOwn(input, prop)) {
         messages += CODE + `Middleware must have own property "${prop}";` + EOL;
       } else if (typeof input[prop] !== 'string' || !rule.test(input[prop])) {
         messages += CODE + `Invalid format of "Middleware.${prop}";` + EOL;

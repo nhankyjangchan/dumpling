@@ -1,19 +1,20 @@
-import { Shared, type SharedTypes } from '~internal/shared';
+import { Guards, type GuardsTypes } from '~guards/index';
 import { PluginError } from './errors';
 import { Plugin } from './module';
+import type { PluginTypes } from './types';
 
 export namespace PluginValidator {
-  const rules: SharedTypes.ValidationRulesOf<Plugin> = [
-    ['name', /^[a-z0-9_-]+@plugin$/i],
-    ['scope', /^(?:self|global)$/]
+  const rules: GuardsTypes.ValidationRulesOf<Plugin> = [
+    ['name', /^[a-zA-Z0-9_-]+@plugin$/],
+    ['prefix', /^\//]
   ];
 
   const EOL = '~/e';
   const CODE = 'PLUGIN::';
 
-  export function assertInstance(input: unknown): void {
+  export function assertInstance(input: unknown): asserts input is Plugin {
     if (!(input instanceof Plugin)) {
-      throw new PluginError(CODE + 'Input is not an instance of Plugin;');
+      throw new TypeError(CODE + 'Input is not an instance of Plugin;');
     }
     let messages: string = '';
     for (const [prop, rule] of rules) {
@@ -27,13 +28,11 @@ export namespace PluginValidator {
     }
   }
 
-  export function assertInit(input: unknown): void {
-    if (!Shared.isPlainObject(input)) {
-      throw new PluginError(CODE + 'Plugin init must be a plain object;');
-    }
+  export function assertInit(input: unknown): asserts input is PluginTypes.Init {
+    Guards.assertPlainObject(input, CODE + 'Plugin init must be a plain object;');
     let messages: string = '';
     for (const [prop, rule] of rules) {
-      if (!Shared.hasOwn(input, prop)) {
+      if (!Guards.hasOwn(input, prop)) {
         messages += CODE + `Plugin must have own property "${prop}";` + EOL;
       } else if (typeof input[prop] !== 'string' || !rule.test(input[prop])) {
         messages += CODE + `Invalid format of "Plugin.${prop}";` + EOL;
