@@ -1,41 +1,40 @@
-import { Factory, RequestContextError } from '../build/index.mjs';
+import { Factory } from '../build/index.mjs';
 
-const m1 = Factory.defineMiddleware({
-  name: 'say_hi@middleware',
+const onGreeting = Factory.defineMiddleware({
+  name: 'onGreeting@middleware',
   hook: 'onRequest',
-  mode: 'async',
+  mode: 'sync',
   flow: 'halt',
   prefix: '/user',
   method: 'GET',
-  handler: async (rc) => {
-    if (rc.request.headers.get('x-hello') !== 'Hi!') {
+  handler: (rc) => {
+    if (rc.request.headers.get('x-hello') === 'Hi!') {
       return rc.build({ status: 200, body: 'Hi!' });
     }
-    rc.raise({ status: 444, body: 'Woops!' });
+    rc.raise({ status: 400, body: 'Woops!' });
   }
 });
 
-const m2 = Factory.defineMiddleware({
-  name: 'on_error@middleware',
+const onError = Factory.defineMiddleware({
+  name: 'onError@middleware',
   hook: 'onError',
   mode: 'sync',
   flow: 'halt',
   prefix: '/user',
   method: 'GET',
   handler: (rc) => {
-    if (rc.caught instanceof RequestContextError) {
-      return rc.build(rc.caught.response);
+    if (rc.error !== undefined) {
+      return rc.build(rc.error.response);
     }
   }
 });
 
-const p1 = Factory.definePlugin({
-  name: 'p1@plugin',
-  prefix: '/api'
-})
-  .use(m1, m2)
+const app = Factory.definePlugin({ name: 'api@plugin', prefix: '/api' })
+  .use(onGreeting)
+  .use(onError)
   .ready();
 
-const r1 = Factory.compileRoutes(p1);
+const routes = Factory.compileRoutes(app);
 
-console.log(r1, r1['/api/user']['GET'].toString());
+console.log(routes);
+console.log(Factory.routeHandlerToString(routes, '/api/user', 'GET'));

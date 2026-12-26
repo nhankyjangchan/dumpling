@@ -1,6 +1,7 @@
 import { Compiler, type CompilerTypes } from '~compiler/index';
 import { Middleware, MiddlewareValidator, type MiddlewareTypes } from '~middleware/index';
 import { Plugin, PluginValidator, type PluginTypes } from '~plugin/index';
+import { Utility } from '~utility/module';
 import type { FactoryTypes } from './types';
 
 export namespace Factory {
@@ -68,6 +69,18 @@ export namespace Factory {
     } catch (error: unknown) {
       return { ok: false, caught: error };
     }
+  }
+
+  export function routesToString(routes: CompilerTypes.ServeRoutes, path: string): string {
+    return Utility.routesToString(routes, path);
+  }
+
+  export function routeHandlerToString(
+    routes: CompilerTypes.ServeRoutes,
+    path: string,
+    method: CompilerTypes.AllowedHandlerMethod
+  ): string {
+    return Utility.routeHandlerToString(routes, path, method);
   }
 
   export function mergeRoutes(...routes: CompilerTypes.ServeRoutes[]): CompilerTypes.ServeRoutes {

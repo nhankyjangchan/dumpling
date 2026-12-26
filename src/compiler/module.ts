@@ -1,3 +1,4 @@
+import { Guards } from '~guards/module';
 import { RequestContext } from '~request-context/module';
 import { CompilerError } from './errors';
 import type { Middleware, MiddlewareTypes } from '~middleware/index';
@@ -35,7 +36,7 @@ export namespace Compiler {
   }
 
   function _isMethodMap(input: unknown): input is CompilerTypes.RouteObject {
-    return typeof input !== 'function';
+    return Guards.isPlainObject(input);
   }
 
   function _mergeMethodsInto(

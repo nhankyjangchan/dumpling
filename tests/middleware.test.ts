@@ -8,7 +8,7 @@ function createInit(overrides: Partial<MiddlewareTypes.Init> = {}): MiddlewareTy
     hook: 'onRequest',
     mode: 'sync',
     flow: 'pass',
-    path: '/',
+    prefix: '/',
     method: 'GET',
     handler: () => {},
     ...overrides
@@ -51,11 +51,11 @@ describe('Middleware', () => {
     }
   });
 
-  test('stores paths as-is', () => {
-    const paths = ['/', '/posts', '/api/user/:id'] as const;
-    for (const path of paths) {
-      const middleware = new Middleware(createInit({ path }));
-      expect(middleware.path).toBe(path);
+  test('stores prefixes as-is', () => {
+    const prefixes = ['/', '/posts', '/api/user/:id'] as const;
+    for (const prefix of prefixes) {
+      const middleware = new Middleware(createInit({ prefix }));
+      expect(middleware.prefix).toBe(prefix);
     }
   });
 
@@ -74,7 +74,7 @@ describe('Middleware', () => {
   });
 
   test('fields are read-only (getters without setters)', () => {
-    const fields = ['name', 'hook', 'mode', 'flow', 'path', 'method', 'handler'] as const;
+    const fields = ['name', 'hook', 'mode', 'flow', 'prefix', 'method', 'handler'] as const;
     const middleware = new Middleware(createInit());
     for (const field of fields) {
       expect(() => ((middleware as any)[field] = 'new value')).toThrow(TypeError);
@@ -124,7 +124,7 @@ describe('MiddlewareValidator', () => {
       const primitives: unknown[] = ['string', 1984, 1n, true, null, undefined, Symbol('x')];
       const nonPlainObjects: object[] = [new Set(), [], Object.create(null), () => {}, class {}];
       for (const invalid of [...primitives, ...nonPlainObjects]) {
-        expect(() => assertInit(invalid)).toThrow(MiddlewareError);
+        expect(() => assertInit(invalid)).toThrow(TypeError);
       }
     });
 
@@ -137,7 +137,7 @@ describe('MiddlewareValidator', () => {
     });
 
     test('rejects init with missing required property', () => {
-      const fields = ['name', 'hook', 'mode', 'flow', 'path', 'method'] as const;
+      const fields = ['name', 'hook', 'mode', 'flow', 'prefix', 'method'] as const;
       for (const field of fields) {
         const init = createInit();
         delete (init as any)[field];
@@ -151,7 +151,7 @@ describe('MiddlewareValidator', () => {
         { hook: 'onInvalid' },
         { mode: 'invalid' },
         { flow: 'invalid' },
-        { path: 'no-slash' },
+        { prefix: 'no-slash' },
         { method: 'INVALID' }
       ] as const;
       for (const override of cases) {
@@ -163,7 +163,7 @@ describe('MiddlewareValidator', () => {
     test('aggregates multiple violations into a single multi-line error', () => {
       const init = { ...createInit(), name: 'invalid', hook: 'invalid' } as any;
       try {
-        assertInit(init);
+        MiddlewareValidator.assertInit(init);
         throw new Error('expected to throw');
       } catch (error) {
         const message = (error as Error).message;
@@ -194,7 +194,7 @@ describe('MiddlewareValidator', () => {
         { hook: 'onInvalid' },
         { mode: 'invalid' },
         { flow: 'invalid' },
-        { path: 'no-slash' },
+        { prefix: 'no-slash' },
         { method: 'INVALID' }
       ] as const;
       for (const override of cases) {
