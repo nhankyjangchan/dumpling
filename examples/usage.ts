@@ -29,12 +29,26 @@ const onError = Factory.defineMiddleware({
   }
 });
 
+const onPing = Factory.defineMiddleware({
+  name: 'onPing@middleware',
+  hook: 'onResponse',
+  mode: 'async',
+  flow: 'halt',
+  prefix: '/ping',
+  method: 'ALL',
+  handler: async (rc) => {
+    return rc.build({ status: 200, body: 'Pong!' });
+  }
+});
+
 const app = Factory.definePlugin({ name: 'api@plugin', prefix: '/api' })
   .use(onGreeting)
   .use(onError)
+  .use(onPing)
   .ready();
 
 const routes = Factory.compileRoutes(app);
 
-console.log(routes);
+console.log(routes, '\n');
+console.log(Factory.routesToString(routes, '/api/ping'), '\n');
 console.log(Factory.routeHandlerToString(routes, '/api/user', 'GET'));
