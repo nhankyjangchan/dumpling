@@ -1,4 +1,4 @@
-import { Middleware, MiddlewareError, type MiddlewareTypes } from '~middleware/index';
+import { Middleware, type MiddlewareTypes } from '~middleware/index';
 import { Plugin, PluginError, PluginValidator, type PluginTypes } from '~plugin/index';
 import { describe, test, expect } from 'bun:test';
 
@@ -8,7 +8,7 @@ function createMiddleware(overrides: Partial<MiddlewareTypes.Init> = {}): Middle
     hook: 'onRequest',
     mode: 'sync',
     flow: 'pass',
-    path: '/',
+    prefix: '/p',
     method: 'GET',
     handler: () => {},
     ...overrides
@@ -18,7 +18,7 @@ function createMiddleware(overrides: Partial<MiddlewareTypes.Init> = {}): Middle
 function createInit(overrides: Partial<PluginTypes.Init> = {}): PluginTypes.Init {
   return {
     name: 'example@plugin',
-    scope: 'global',
+    prefix: '/j',
     ...overrides
   };
 }
@@ -39,9 +39,10 @@ describe('Plugin', () => {
 
     test('stores name and scope as-is', () => {
       const name = 'users@plugin';
-      const plugin = createPlugin({ name, scope: 'self' });
+      const prefix = '/api';
+      const plugin = createPlugin({ name, prefix });
       expect(plugin.name).toBe(name);
-      expect(plugin.scope).toBe('self');
+      expect(plugin.prefix).toBe(prefix);
     });
 
     test('starts in pending status', () => {
@@ -51,10 +52,10 @@ describe('Plugin', () => {
 
   describe('view', () => {
     test('returns name, scope, status', () => {
-      const plugin = createPlugin({ name: 'users@plugin', scope: 'self' });
+      const plugin = createPlugin({ name: 'users@plugin', prefix: '/self' });
       const view = plugin.view;
       expect(view.name).toBe('users@plugin');
-      expect(view.scope).toBe('self');
+      expect(view.prefix).toBe('/self');
       expect(view.status).toBe('pending');
     });
 
@@ -116,12 +117,12 @@ describe('Plugin', () => {
         plugin.use(createMiddleware());
       } catch (error) {
         expect(error).toBeInstanceOf(PluginError);
-        expect((error as Error).message).toBe('"users@plugin.use" expects pending, got ready;');
+        expect((error as Error).message).toBe('"users@plugin.use()" expects pending, got ready;');
       }
     });
   });
 
-  describe('use', () => {
+  describe('use()', () => {
     test('registers middleware, returns this', () => {
       const m = createMiddleware({ name: 'auth@middleware' });
       const plugin = createPlugin();
@@ -171,7 +172,7 @@ describe('Plugin', () => {
     });
   });
 
-  describe('mount', () => {
+  describe('mount()', () => {
     test('registers plugin, returns this', () => {
       const child = createReadyPlugin({ name: 'child@plugin' });
       const plugin = createPlugin();
@@ -219,44 +220,18 @@ describe('Plugin', () => {
     });
   });
 
-  describe('ready', () => {
+  describe('ready()', () => {
     test('transitions pending → ready', () => {
       const plugin = createPlugin();
       plugin.ready();
       expect(plugin.status).toBe('ready');
     });
 
-    test('flattens global children middleware and routes', () => {
-      const m = createMiddleware({ name: 'a@middleware' });
-      const child = createPlugin({ name: 'child@plugin', scope: 'global' }).use(m).ready();
-      const parent = createPlugin().mount(child).ready();
-      expect([...parent.middlewares]).toEqual([m]);
-    });
-
-    test('flattens transitively (grandchildren via global child)', () => {
-      const m = createMiddleware({ name: 'm@middleware' });
-      const grandchild = createPlugin({ name: 'gc@plugin', scope: 'global' }).use(m).ready();
-      const child = createPlugin({ name: 'c@plugin', scope: 'global' }).mount(grandchild).ready();
-      const parent = createPlugin().mount(child).ready();
-      expect([...parent.middlewares]).toEqual([m]);
-    });
-
     test('does NOT flatten self children', () => {
       const m = createMiddleware({ name: 'a@middleware' });
-      const child = createPlugin({ name: 'child@plugin', scope: 'self' }).use(m).ready();
+      const child = createPlugin({ name: 'child@plugin', prefix: '/self' }).use(m).ready();
       const parent = createPlugin().mount(child).ready();
       expect([...parent.middlewares]).toEqual([]);
-    });
-
-    test('fails plugin on flattening duplicate', () => {
-      const child = createPlugin({ name: 'child@plugin', scope: 'global' })
-        .use(createMiddleware({ name: 'a@middleware' }))
-        .ready();
-      const parent = createPlugin()
-        .use(createMiddleware({ name: 'a@middleware' }))
-        .mount(child);
-      expect(() => parent.ready()).toThrow(PluginError);
-      expect(parent.status).toBe('failed');
     });
 
     test('throws on already ready', () => {

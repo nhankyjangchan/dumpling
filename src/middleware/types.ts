@@ -1,4 +1,5 @@
 import type { RequestContext } from '~request-context/module';
+import type { UtilityTypes } from '~utility/types';
 
 export namespace MiddlewareTypes {
   export type Init =
@@ -25,10 +26,10 @@ export namespace MiddlewareTypes {
     SelectedFlow extends Flow
   > = SelectedMode extends 'async'
     ? SelectedFlow extends 'halt'
-      ? Promise<MaybeResponse>
+      ? Promise<UtilityTypes.MaybeResponse>
       : Promise<undefined>
     : SelectedFlow extends 'halt'
-      ? MaybeResponse
+      ? UtilityTypes.MaybeResponse
       : undefined;
 
   export type Name = `${string}@middleware`;
@@ -37,8 +38,9 @@ export namespace MiddlewareTypes {
   export type Flow = 'halt' | 'pass';
   export type Prefix = `/${string}`;
   export type Method = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS' | 'ALL';
-  export type Handler = InitHandler<MaybeResponse | Promise<MaybeResponse>>;
+  export type Handler = InitHandler<
+    UtilityTypes.MaybeResponse | Promise<UtilityTypes.MaybeResponse>
+  >;
 
   type InitHandler<Out> = (rc: RequestContext) => Out;
-  type MaybeResponse = Response | undefined;
 }

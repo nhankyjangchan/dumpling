@@ -1,10 +1,11 @@
-import { Guards, type GuardsTypes } from '~guards/index';
+import { Guards } from '~guards/module';
 import { PluginError } from './errors';
 import { Plugin } from './module';
+import type { UtilityTypes } from '~utility/types';
 import type { PluginTypes } from './types';
 
 export namespace PluginValidator {
-  const rules: GuardsTypes.ValidationRulesOf<Plugin> = [
+  const rules: UtilityTypes.ValidationRulesOf<Plugin> = [
     ['name', /^[a-zA-Z0-9_-]+@plugin$/],
     ['prefix', /^\//]
   ];

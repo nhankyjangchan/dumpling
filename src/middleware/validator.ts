@@ -1,10 +1,11 @@
-import { Guards, type GuardsTypes } from '~guards/index';
+import { Guards } from '~guards/module';
 import { MiddlewareError } from './errors';
 import { Middleware } from './module';
+import type { UtilityTypes } from '~utility/types';
 import type { MiddlewareTypes } from './types';
 
 export namespace MiddlewareValidator {
-  const rules: GuardsTypes.ValidationRulesOf<Middleware> = [
+  const rules: UtilityTypes.ValidationRulesOf<Middleware> = [
     ['name', /^[a-zA-Z0-9_-]+@middleware$/],
     ['hook', /^on(?:Request|Response|Error)$/],
     ['mode', /^(?:async|sync)$/],

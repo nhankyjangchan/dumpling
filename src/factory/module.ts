@@ -1,6 +1,7 @@
 import { Compiler, type CompilerTypes } from '~compiler/index';
 import { Middleware, MiddlewareValidator, type MiddlewareTypes } from '~middleware/index';
 import { Plugin, PluginValidator, type PluginTypes } from '~plugin/index';
+import { Utility } from '~utility/module';
 import type { FactoryTypes } from './types';
 
 export namespace Factory {
@@ -70,22 +71,49 @@ export namespace Factory {
     }
   }
 
+  export function routesToString(routes: CompilerTypes.ServeRoutes, path: string): string {
+    return Utility.routesToString(routes, path);
+  }
+
+  export function routeHandlerToString(
+    routes: CompilerTypes.ServeRoutes,
+    path: string,
+    method: CompilerTypes.AllowedHandlerMethod
+  ): string {
+    return Utility.routeHandlerToString(routes, path, method);
+  }
+
   export function mergeRoutes(...routes: CompilerTypes.ServeRoutes[]): CompilerTypes.ServeRoutes {
     return Compiler.merge(...routes);
   }
 
   export function compileRoutes(plugin: Plugin): CompilerTypes.ServeRoutes {
     const routes: CompilerTypes.ServeRoutes[] = [Compiler.compile(plugin)];
-    _collectSelfRoutes(routes, plugin);
+    _collectSelfRoutes(routes, plugin, '');
     return Compiler.merge(...routes);
   }
 
-  function _collectSelfRoutes(routes: CompilerTypes.ServeRoutes[], plugin: Plugin): void {
+  function _collectSelfRoutes(
+    routes: CompilerTypes.ServeRoutes[],
+    plugin: Plugin,
+    prefix: string
+  ): void {
+    const globalPrefix: string = prefix + plugin.prefix;
     for (const child of plugin.plugins) {
-      if (child.scope === 'self') {
-        routes.push(Compiler.compile(child));
-      }
-      _collectSelfRoutes(routes, child);
+      const childRoutes: CompilerTypes.ServeRoutes = Compiler.compile(child);
+      routes.push(_applyPrefix(childRoutes, globalPrefix));
+      _collectSelfRoutes(routes, child, globalPrefix);
     }
+  }
+
+  function _applyPrefix(routes: CompilerTypes.ServeRoutes, prefix: string) {
+    if (prefix === '') {
+      return routes;
+    }
+    const result: CompilerTypes.ServeRoutes = {};
+    for (const [path, handler] of Object.entries(routes)) {
+      result[prefix + path] = handler;
+    }
+    return result;
   }
 }
