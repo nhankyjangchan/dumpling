@@ -58,7 +58,7 @@ export namespace Compiler {
     if (METHOD_RE.test(input)) {
       return;
     }
-    throw new CompilerError(`Middleware method "${input} not allowed;`);
+    throw new CompilerError(`Middleware method "${input}" not allowed;`);
   }
 
   export function compile(plugin: Plugin): CompilerTypes.ServeRoutes {
@@ -85,7 +85,7 @@ export namespace Compiler {
     if (trimmed === '/' || !trimmed.startsWith('/')) {
       return '';
     }
-    return prefix;
+    return trimmed;
   }
 
   function _compileRoutes(pathMap: $Types.PathMap, plugin: Plugin): CompilerTypes.ServeRoutes {

@@ -5,7 +5,7 @@ export class RequestContextError extends Error {
 
   public constructor(init?: RequestContextTypes.ResponseInit) {
     const { status = 500, body = null, ...rest } = init ?? {};
-    super();
+    super(`Request context error with status ${status}`);
     this.name = 'RequestContextError';
     this.#response = new Response(body, { status, ...rest });
   }

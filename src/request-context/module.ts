@@ -31,8 +31,8 @@ export class RequestContext {
     return this.#request;
   }
 
-  public get error(): RequestContextError {
-    return (this.#error ??= new RequestContextError());
+  public get error(): RequestContextError | undefined {
+    return this.#error;
   }
 
   public get state(): RequestContextTypes.State {
