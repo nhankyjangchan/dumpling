@@ -1,13 +1,15 @@
 import type { Middleware, MiddlewareTypes } from '~middleware/index';
-import type { RequestContextTypes } from '~request-context/index';
+import type { RequestContextTypes } from '~request-context/types';
 
 export namespace CompilerTypes {
   export type ServeRoutes = Record<string, RouteObject | RouteHandler>;
-  export type RouteObject = Record<Exclude<MiddlewareTypes.Method, 'ALL'>, RouteHandler>;
+  export type RouteObject = Partial<Record<AllowedHandlerMethod, RouteHandler>>;
   export type RouteHandler = (
     request: Bun.BunRequest,
     server: Bun.Server<RequestContextTypes.WebSocketData>
   ) => MaybeResponse | Promise<MaybeResponse>;
+
+  export type AllowedHandlerMethod = Exclude<MiddlewareTypes.Method, 'ALL'>;
 
   type MaybeResponse = Response | undefined;
 }
@@ -24,5 +26,7 @@ export namespace $Types {
     readonly args: MiddlewareTypes.Handler[];
   }
 
-  export type MiddlewareMap = Map<string, Middleware[]>;
+  export type PathMap = Map<string, Middleware[]>;
+  export type MiddlewareMap = Map<CompilerTypes.AllowedHandlerMethod, Middleware[]>;
+  export type MiddlewareMaps = [readonly Middleware[], $Types.MiddlewareMap];
 }

@@ -3,7 +3,6 @@
   "compilerOptions": {
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
-    "alwaysStrict": true,
     "exactOptionalPropertyTypes": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitAny": true,
@@ -30,6 +29,7 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "~guards/*": ["./src/_guards/*"],
+      "~utility/*": ["./src/_utility/*"],
       "~compiler/*": ["./src/compiler/*"],
       "~factory/*": ["./src/factory/*"],
       "~middleware/*": ["./src/middleware/*"],
@@ -50,7 +50,6 @@
     "maxNodeModuleJsDepth": 4,
     "disableSizeLimit": false,
     "erasableSyntaxOnly": false,
-    "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
     "preserveSymlinks": false,
@@ -75,6 +74,6 @@
     "pretty": true,
     "skipLibCheck": false
   },
-  "include": ["./main.ts", "./src/**/*.ts", "./tests/**/*.ts"],
+  "include": ["./src/**/*.ts", "./tests/**/*.ts"],
   "exclude": ["./node_modules", "./build"]
 }

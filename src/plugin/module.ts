@@ -1,6 +1,7 @@
 import { Middleware, type MiddlewareTypes } from '~middleware/index';
 import { PluginError } from './errors';
-import type { GuardsTypes } from '~guards/index';
+import type { GuardsTypes } from '~guards/types';
+import type { UtilityTypes } from '~utility/types';
 import type { PluginTypes } from './types';
 
 export class Plugin {
@@ -71,7 +72,7 @@ export class Plugin {
     return this;
   }
 
-  #assertStatus(expected: PluginTypes.Status, member: GuardsTypes.MembersOf<Plugin>): void {
+  #assertStatus(expected: PluginTypes.Status, member: UtilityTypes.MembersOf<Plugin>): void {
     const actual: PluginTypes.Status = this.#status;
     if (actual === expected) {
       return;

@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  entry: './main.ts',
+  entry: './src/index.ts',
   dts: true,
   format: 'esm',
   outDir: 'build',
@@ -13,7 +13,7 @@ export default defineConfig({
   minify: false,
   shims: false,
   exports: false,
-  root: '.',
+  root: './src',
   hash: false,
   fixedExtension: true
 });

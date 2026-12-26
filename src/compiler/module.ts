@@ -1,4 +1,3 @@
-import { Guards, type GuardsTypes } from '~guards/index';
 import { RequestContext } from '~request-context/module';
 import { CompilerError } from './errors';
 import type { Middleware, MiddlewareTypes } from '~middleware/index';
@@ -6,71 +5,91 @@ import type { Plugin } from '~plugin/module';
 import type { CompilerTypes, $Types } from './types';
 
 export namespace Compiler {
-  type Middlewares = readonly Middleware[];
+  const METHOD_RE = /^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)$/;
 
   export function merge(
-    ...routes: readonly CompilerTypes.ServeRoutes[]
+    ...serveRoutes: readonly CompilerTypes.ServeRoutes[]
   ): CompilerTypes.ServeRoutes {
-    const merged: GuardsTypes.Dictionary = {};
-    for (const route of routes) {
-      _mergeEachRoute(merged, route);
+    const merged: CompilerTypes.ServeRoutes = {};
+    for (const routes of serveRoutes) {
+      _mergeEachRoute(merged, routes);
     }
-    return merged as CompilerTypes.ServeRoutes;
+    return merged;
   }
 
-  function _mergeEachRoute(merged: GuardsTypes.Dictionary, route: CompilerTypes.ServeRoutes): void {
-    for (const [path, routeValue] of Object.entries(route)) {
+  function _mergeEachRoute(
+    merged: CompilerTypes.ServeRoutes,
+    routes: CompilerTypes.ServeRoutes
+  ): void {
+    for (const [path, handlerOrObject] of Object.entries(routes)) {
       const existing = merged[path];
       if (existing === undefined) {
-        merged[path] = { ...routeValue };
+        merged[path] = handlerOrObject;
         continue;
       }
-      if (!_isMethodMap(existing) || !_isMethodMap(routeValue)) {
+      if (!_isMethodMap(existing) || !_isMethodMap(handlerOrObject)) {
         throw new CompilerError(`"${path}" is registered both as ALL and as specific methods;`);
       }
-      _mergeMethodsInto(existing, routeValue, path);
+      _mergeMethodsInto(existing, handlerOrObject, path);
     }
   }
 
-  function _isMethodMap(input: unknown): input is GuardsTypes.Dictionary {
+  function _isMethodMap(input: unknown): input is CompilerTypes.RouteObject {
     return typeof input !== 'function';
   }
 
   function _mergeMethodsInto(
-    target: GuardsTypes.Dictionary,
-    source: GuardsTypes.Dictionary,
+    target: CompilerTypes.RouteObject,
+    source: CompilerTypes.RouteObject,
     path: string
   ): void {
     for (const [method, handler] of Object.entries(source)) {
-      if (Guards.hasOwn(target, method)) {
+      if (Object.hasOwn(target, method)) {
         throw new CompilerError(`"${method} ${path}" already registered;`);
-      } // @ts-ignore
+      }
+      _isAllowedMethod(method);
       target[method] = handler;
     }
   }
 
+  function _isAllowedMethod(
+    input: string
+  ): asserts input is Exclude<MiddlewareTypes.Method, 'ALL'> {
+    if (METHOD_RE.test(input)) {
+      return;
+    }
+    throw new CompilerError(`Middleware method "${input} not allowed;`);
+  }
+
   export function compile(plugin: Plugin): CompilerTypes.ServeRoutes {
-    const pathMap: $Types.MiddlewareMap = _createPathMap(plugin);
+    const pathMap: $Types.PathMap = _createPathMap(plugin);
     return _compileRoutes(pathMap, plugin);
   }
 
-  function _createPathMap(plugin: Plugin): $Types.MiddlewareMap {
-    const pathMap: $Types.MiddlewareMap = new Map();
+  function _createPathMap(plugin: Plugin): $Types.PathMap {
+    const pathMap: $Types.PathMap = new Map();
+    const pluginPrefix: string = _normalizePluginPrefix(plugin.prefix);
     for (const middleware of plugin.middlewares) {
-      let list: Middleware[] | undefined = pathMap.get(middleware.prefix);
+      const fullPath: string = pluginPrefix + middleware.prefix;
+      let list: Middleware[] | undefined = pathMap.get(fullPath);
       if (list === undefined) {
-        pathMap.set(middleware.prefix, (list = []));
+        pathMap.set(fullPath, (list = []));
       }
       list.push(middleware);
     }
     return pathMap;
   }
 
-  function _compileRoutes(
-    pathMap: $Types.MiddlewareMap,
-    plugin: Plugin
-  ): CompilerTypes.ServeRoutes {
-    const routes: GuardsTypes.Dictionary = {};
+  function _normalizePluginPrefix(prefix: string): string {
+    const trimmed: string = prefix.trim();
+    if (trimmed === '/' || !trimmed.startsWith('/')) {
+      return '';
+    }
+    return prefix;
+  }
+
+  function _compileRoutes(pathMap: $Types.PathMap, plugin: Plugin): CompilerTypes.ServeRoutes {
+    const routes: CompilerTypes.ServeRoutes = {};
     for (const [path, middlewares] of pathMap) {
       const [allList, methodMap] = _createMethodMaps(middlewares);
       if (allList.length > 0) {
@@ -80,16 +99,16 @@ export namespace Compiler {
         routes[path] = _compileHandler(plugin, allList);
         continue;
       }
-      const handlers: GuardsTypes.Dictionary = {};
+      const handlers: CompilerTypes.RouteObject = {};
       for (const [method, list] of methodMap) {
         handlers[method] = _compileHandler(plugin, list);
       }
       routes[path] = handlers;
     }
-    return routes as CompilerTypes.ServeRoutes;
+    return routes;
   }
 
-  function _createMethodMaps(middlewares: Middlewares): [Middlewares, $Types.MiddlewareMap] {
+  function _createMethodMaps(middlewares: readonly Middleware[]): $Types.MiddlewareMaps {
     const allList: Middleware[] = [];
     const methodMap: $Types.MiddlewareMap = new Map();
     for (const middleware of middlewares) {
@@ -106,7 +125,10 @@ export namespace Compiler {
     return [allList, methodMap] as const;
   }
 
-  function _compileHandler(plugin: Plugin, middlewares: Middlewares): CompilerTypes.RouteHandler {
+  function _compileHandler(
+    plugin: Plugin,
+    middlewares: readonly Middleware[]
+  ): CompilerTypes.RouteHandler {
     const composer: $Types.Composer = _composeMiddlewares(middlewares);
     const code: string = _generateCode(composer);
     const { params, args } = _createSegments(composer);
@@ -114,7 +136,7 @@ export namespace Compiler {
     return new Function(...params, code)(RequestContext, plugin, ...args);
   }
 
-  function _composeMiddlewares(middlewares: Middlewares): $Types.Composer {
+  function _composeMiddlewares(middlewares: readonly Middleware[]): $Types.Composer {
     const composer: $Types.Composer = { onRequest: [], onResponse: [], onError: [] };
     for (const middleware of middlewares) {
       if (middleware.hook === 'onRequest') {
@@ -162,7 +184,7 @@ export namespace Compiler {
     return lines.filter(Boolean).join('\n');
   }
 
-  function _generateCalls(middlewares: Middlewares, offset: number): string {
+  function _generateCalls(middlewares: readonly Middleware[], offset: number): string {
     return middlewares
       .map((middleware: Middleware, id: number): string => {
         return _generateCall(offset + id, middleware);

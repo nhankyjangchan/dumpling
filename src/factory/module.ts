@@ -76,16 +76,31 @@ export namespace Factory {
 
   export function compileRoutes(plugin: Plugin): CompilerTypes.ServeRoutes {
     const routes: CompilerTypes.ServeRoutes[] = [Compiler.compile(plugin)];
-    _collectSelfRoutes(routes, plugin);
+    _collectSelfRoutes(routes, plugin, '');
     return Compiler.merge(...routes);
   }
 
-  function _collectSelfRoutes(routes: CompilerTypes.ServeRoutes[], plugin: Plugin): void {
+  function _collectSelfRoutes(
+    routes: CompilerTypes.ServeRoutes[],
+    plugin: Plugin,
+    prefix: string
+  ): void {
+    const globalPrefix: string = prefix + plugin.prefix;
     for (const child of plugin.plugins) {
-      if (child.scope === 'self') {
-        routes.push(Compiler.compile(child));
-      }
-      _collectSelfRoutes(routes, child);
+      const childRoutes: CompilerTypes.ServeRoutes = Compiler.compile(child);
+      routes.push(_applyPrefix(childRoutes, globalPrefix));
+      _collectSelfRoutes(routes, child, globalPrefix);
     }
+  }
+
+  function _applyPrefix(routes: CompilerTypes.ServeRoutes, prefix: string) {
+    if (prefix === '') {
+      return routes;
+    }
+    const result: CompilerTypes.ServeRoutes = {};
+    for (const [path, handler] of Object.entries(routes)) {
+      result[prefix + path] = handler;
+    }
+    return result;
   }
 }
