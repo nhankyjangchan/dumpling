@@ -117,7 +117,9 @@ describe('Plugin', () => {
         plugin.use(createMiddleware());
       } catch (error) {
         expect(error).toBeInstanceOf(PluginError);
-        expect((error as Error).message).toBe('"users@plugin.use()" expects pending, got ready;');
+        expect((error as Error).message).toBe(
+          '"users@plugin.use()" expects status pending, got ready;'
+        );
       }
     });
   });
@@ -291,5 +293,88 @@ describe('PluginError', () => {
   test('preserves cause', () => {
     const cause = new Error('root');
     expect(new PluginError('msg', { cause }).cause).toBe(cause);
+  });
+});
+
+describe('PluginValidator', () => {
+  const { assertInit, assertInstance } = PluginValidator;
+
+  describe('assertInit()', () => {
+    test('accepts a valid init', () => {
+      expect(() => assertInit(createInit())).not.toThrow();
+    });
+
+    test('error messages carry PLUGIN:: prefix', () => {
+      expect(() => assertInit(null)).toThrow(/^PLUGIN::/);
+    });
+
+    test('rejects name postfix that has the wrong case', () => {
+      const names = ['Auth@Plugin', 'auth@PLUGIN'] as any;
+      for (const name of names) {
+        expect(() => assertInit(createInit({ name }))).toThrow(PluginError);
+      }
+    });
+
+    test('rejects non-plain-object input', () => {
+      const primitives: unknown[] = ['string', 1984, 1n, true, null, undefined, Symbol('x')];
+      const nonPlainObjects: object[] = [new Set(), [], Object.create(null), () => {}, class {}];
+      for (const invalid of [...primitives, ...nonPlainObjects]) {
+        expect(() => assertInit(invalid)).toThrow(TypeError);
+      }
+    });
+
+    test('rejects init with missing required property', () => {
+      const fields = ['name', 'prefix'] as const;
+      for (const field of fields) {
+        const init = createInit();
+        delete (init as any)[field];
+        expect(() => assertInit(init)).toThrow(/must have own property/);
+      }
+    });
+
+    test('rejects init with invalid field format', () => {
+      const cases = [{ name: 'invalid' }, { prefix: 'invalid' }] as const;
+      for (const override of cases) {
+        const init = { ...createInit(), ...override } as any;
+        expect(() => assertInit(init)).toThrow(/Invalid format/);
+      }
+    });
+
+    test('aggregates multiple violations into a single multi-line error', () => {
+      const init = { ...createInit(), name: 'invalid', prefix: 'invalid' } as any;
+      try {
+        PluginValidator.assertInit(init);
+        throw new Error('expected to throw');
+      } catch (error) {
+        const message = (error as Error).message;
+        expect(error).toBeInstanceOf(PluginError);
+        expect(message).toContain('Plugin.name');
+        expect(message).toContain('Plugin.prefix');
+        expect(message).toContain('\n');
+      }
+    });
+  });
+
+  describe('assertInstance()', () => {
+    test('accepts a valid Middleware instance', () => {
+      const plugin = new Plugin(createInit());
+      expect(() => assertInstance(plugin)).not.toThrow();
+    });
+
+    test('rejects non-Middleware input', () => {
+      const invalids: unknown[] = [null, undefined, {}, createInit(), 'x'];
+      for (const invalid of invalids) {
+        expect(() => assertInstance(invalid)).toThrow(/not an instance of Plugin/);
+      }
+    });
+
+    test('rejects Middleware instance with invalid field', () => {
+      const cases = [{ name: 'invalid' }, { prefix: 'invalid' }] as const;
+      for (const override of cases) {
+        const init = { ...createInit(), ...override } as any;
+        const invalid = new Plugin(init);
+        expect(() => assertInstance(invalid)).toThrow();
+      }
+    });
   });
 });

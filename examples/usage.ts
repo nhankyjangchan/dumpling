@@ -50,5 +50,5 @@ const app = Factory.definePlugin({ name: 'api@plugin', prefix: '/api' })
 const routes = Factory.compileRoutes(app);
 
 console.log(routes, '\n');
-console.log(Factory.routesToString(routes, '/api/ping'), '\n');
+console.log(Factory.routeHandlerToString(routes, '/api/ping'), '\n');
 console.log(Factory.routeHandlerToString(routes, '/api/user', 'GET'));

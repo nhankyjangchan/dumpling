@@ -2,14 +2,21 @@ import { Guards } from '~guards/module';
 import type { CompilerTypes } from '~compiler/types';
 
 export namespace Utility {
-  export function routesToString(routes: CompilerTypes.ServeRoutes, path: string): string {
-    if (typeof routes[path] === 'object' || typeof routes[path] === 'function') {
+  export function routeHandlerToString(
+    routes: CompilerTypes.ServeRoutes,
+    path: string,
+    method?: CompilerTypes.AllowedHandlerMethod
+  ): string {
+    if (typeof routes[path] === 'function') {
       return routes[path].toString();
+    }
+    if (method) {
+      return _handlerWithMethodToString(routes, path, method);
     }
     throw new TypeError(`"${path}" must be a function or a plain object;`);
   }
 
-  export function routeHandlerToString(
+  function _handlerWithMethodToString(
     routes: CompilerTypes.ServeRoutes,
     path: string,
     method: CompilerTypes.AllowedHandlerMethod
