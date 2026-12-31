@@ -1,4 +1,4 @@
-export { Compiler, CompilerError } from './compiler';
+export { Compiler, CompilerValidator, CompilerError } from './compiler';
 export { Factory } from './factory';
 export { Middleware, MiddlewareValidator, MiddlewareError } from './middleware';
 export { Plugin, PluginValidator, PluginError } from './plugin';

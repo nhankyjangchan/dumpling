@@ -36,7 +36,7 @@ export class RequestContext {
   }
 
   public get state(): RequestContextTypes.State {
-    return (this.#state ??= {});
+    return (this.#state ??= Object.create(null));
   }
 
   public set state(state: RequestContextTypes.State) {

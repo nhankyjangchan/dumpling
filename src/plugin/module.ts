@@ -1,6 +1,5 @@
 import { Middleware, type MiddlewareTypes } from '~middleware/index';
 import { PluginError } from './errors';
-import type { GuardsTypes } from '~guards/types';
 import type { UtilityTypes } from '~utility/types';
 import type { PluginTypes } from './types';
 
@@ -77,7 +76,7 @@ export class Plugin {
     if (actual === expected) {
       return;
     }
-    const message = `"${this.#name}.${member}" expects ${expected}, got ${actual};`;
+    const message = `"${this.#name}.${member}" expects status ${expected}, got ${actual};`;
     throw new PluginError(message);
   }
 
@@ -105,7 +104,7 @@ export class Plugin {
     this.#plugins.set(name, plugin);
   }
 
-  #assertInstance(input: unknown, ExpectedClass: GuardsTypes.AnyConstructor): void {
+  #assertInstance(input: unknown, ExpectedClass: UtilityTypes.AnyConstructor): void {
     if (input instanceof ExpectedClass) {
       return;
     }

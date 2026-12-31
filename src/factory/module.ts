@@ -71,14 +71,10 @@ export namespace Factory {
     }
   }
 
-  export function routesToString(routes: CompilerTypes.ServeRoutes, path: string): string {
-    return Utility.routesToString(routes, path);
-  }
-
   export function routeHandlerToString(
     routes: CompilerTypes.ServeRoutes,
     path: string,
-    method: CompilerTypes.AllowedHandlerMethod
+    method?: CompilerTypes.AllowedHandlerMethod
   ): string {
     return Utility.routeHandlerToString(routes, path, method);
   }
