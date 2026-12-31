@@ -6,7 +6,7 @@ import type { Plugin } from '~plugin/module';
 import type { CompilerTypes, $Types } from './types';
 
 export namespace Compiler {
-  const METHOD_RE = /^(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)$/;
+  const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']);
 
   export function merge(
     ...serveRoutes: readonly CompilerTypes.ServeRoutes[]
@@ -56,7 +56,7 @@ export namespace Compiler {
   function _isAllowedMethod(
     input: string
   ): asserts input is Exclude<MiddlewareTypes.Method, 'ALL'> {
-    if (METHOD_RE.test(input)) {
+    if (ALLOWED_METHODS.has(input)) {
       return;
     }
     throw new CompilerError(`Middleware method "${input}" not allowed;`);
