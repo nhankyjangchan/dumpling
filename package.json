@@ -37,8 +37,8 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./build/main.d.mts",
-      "import": "./build/main.mjs"
+      "types": "./build/index.d.mts",
+      "import": "./build/index.mjs"
     },
     "./package.json": "./package.json"
   },

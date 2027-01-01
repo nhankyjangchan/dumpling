@@ -6,10 +6,16 @@ import { describe, test, expect } from 'bun:test';
 function createInit(overrides: Partial<RequestContextTypes.Init> = {}): RequestContextTypes.Init {
   return {
     app: new Plugin({ name: 'p@plugin', prefix: '/' }),
-    server: null,
     request: new Request({ url: 'http://example.com' }),
+    server: createServerPlug(),
     ...overrides
   } as RequestContextTypes.Init;
+}
+
+function createServerPlug() {
+  return {
+    port: 9090
+  };
 }
 
 describe('RequestContext', () => {
@@ -26,6 +32,11 @@ describe('RequestContext', () => {
   test('own "request" property is instance of Request', () => {
     const rc = new RequestContext(createInit());
     expect(rc.request).toBeInstanceOf(Request);
+  });
+
+  test('own "server" property is BunServer (plug)', () => {
+    const rc = new RequestContext(createInit());
+    expect(rc.server.port).toBe(9090);
   });
 
   test('own "shouldBuild" property by default is true', () => {
@@ -45,6 +56,13 @@ describe('RequestContext', () => {
     expect((rc.state as any).prop).toBe('str');
   });
 
+  test('own "state" property is open for setter', () => {
+    const rc = new RequestContext(createInit());
+    const state = {};
+    rc.state = state;
+    expect(rc.state).toBe(state);
+  });
+
   test('some fields are read-only (getters without setters)', () => {
     const fields = ['app', 'request', 'server', 'error'] as const;
     const rc = new RequestContext(createInit());
@@ -62,6 +80,16 @@ describe('RequestContext', () => {
     const rc = new RequestContext(createInit());
     rc.shouldBuild = false;
     expect(rc.build()).toBeUndefined();
+  });
+
+  test('is() return true on existing headers, else false', () => {
+    const request: any = new Request({
+      url: 'http://e.com',
+      headers: { 'content-type': 'app/xml' }
+    });
+    const rc = new RequestContext(createInit({ request }));
+    expect(rc.is('app/xml')).toBeTrue();
+    expect(rc.is('app/json')).toBeFalse();
   });
 
   test('raise() throws RequestContextError', () => {
