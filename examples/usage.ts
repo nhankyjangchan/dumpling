@@ -26,6 +26,7 @@ const onError = Factory.defineMiddleware({
     if (rc.error !== undefined) {
       return rc.build(rc.error.response);
     }
+    rc.shouldBuild = true;
   }
 });
 
