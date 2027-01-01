@@ -18,7 +18,7 @@ export default defineConfig({
   globals: {
     Bun: 'readonly'
   },
-  ignorePatterns: ['node_modules/**', 'tests/**', 'build/**'],
+  ignorePatterns: ['node_modules/**', 'tests/**', 'build/**', 'examples/**'],
   options: {
     denyWarnings: true,
     reportUnusedDisableDirectives: 'error',
@@ -28,7 +28,6 @@ export default defineConfig({
   },
   plugins: ['eslint', 'unicorn', 'typescript', 'oxc', 'import', 'promise', 'node'],
   rules: {
-    'no-magic-numbers': ['error', { ignore: [0, 1, 2, 200, 500] }],
     'one-var': 'off',
     'sort-imports': 'off',
     'sort-keys': 'off',
@@ -36,6 +35,7 @@ export default defineConfig({
     'require-unicode-regexp': 'off',
     'max-classes-per-file': 'off',
     'prefer-template': 'off',
+    'arrow-body-style': 'off',
     'no-continue': 'off',
     'no-ternary': 'off',
     'no-new-func': 'off',
@@ -43,6 +43,8 @@ export default defineConfig({
     'no-underscore-dangle': 'off',
     'no-inner-declarations': 'off',
     'no-use-before-define': 'off',
+    'no-magic-numbers': ['error', { ignore: [0, 1, 2, 200, 500] }],
+    'max-statements': ['error', { max: 16 }],
     'import/no-named-export': 'off',
     'import/prefer-default-export': 'off',
     'import/group-exports': 'off',

@@ -27,5 +27,5 @@ export namespace $Types {
 
   export type PathMap = Map<string, Middleware[]>;
   export type MiddlewareMap = Map<CompilerTypes.AllowedHandlerMethod, Middleware[]>;
-  export type MiddlewareMaps = [readonly Middleware[], $Types.MiddlewareMap];
+  export type MiddlewareMaps = [readonly Middleware[], MiddlewareMap];
 }
